@@ -2,6 +2,12 @@
 
 This changelog covers the Red October fork only and follows the format of [Keep a Changelog](https://keepachangelog.com). The game has no numbered releases yet, so entries are grouped by date, newest first, and the history of the original game is in [docs/upstream/social-democracy-changes.txt](docs/upstream/social-democracy-changes.txt).
 
+## 2026-12-10: reproducible builds
+
+### Fixed
+
+- The build wrote the scenes into `out/game.json` in the order their files finished loading. That order followed file sizes and changed from one build to the next, even with no change to the source. The engine draws cards and resolves go-to in this order, so a seeded game (`SEED=n`) could play out differently on two builds of the same source, and balance comparisons had to sort the scenes by hand. `npm run build`, `npm test` and CI now build with `tools/build/make_html.js`, which sorts the source files by path before running dendrynexus's `make-html`. Repeated builds now produce byte-identical `out/game.json` and `out/html/core.js`, and padding a scene file to change its size leaves the scene order unchanged. Seeded playtests now give identical results on every build: 100 games each of Menshevik cautious, `socializer` and `lsr_coalition` with `SEED=4242` matched exactly over two builds, where three unsorted builds gave three different results. Seeded figures measured on earlier builds used a different scene order, so they will not match exactly. No game rules changed.
+
 ## 2026-10-16: the Menshevik road through Komuch
 
 ### Changed

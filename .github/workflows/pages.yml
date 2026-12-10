@@ -29,7 +29,7 @@ jobs:
           python-version: '3.11'
       - run: npm install
       - name: Build
-        run: npx dendrynexus make-html
+        run: node tools/build/make_html.js
       - name: Model unit tests
         run: node tools/test/test_model.js
       - name: Generated scenes are up to date
@@ -52,7 +52,7 @@ jobs:
         with:
           node-version: 20
       - run: npm install
-      - run: npx dendrynexus make-html
+      - run: node tools/build/make_html.js
       - name: Full games (${{ matrix.party }}, ${{ matrix.difficulty }})
         env:
           PARTY: ${{ matrix.party }}
@@ -70,7 +70,7 @@ jobs:
         with:
           node-version: 20
       - run: npm install
-      - run: npx dendrynexus make-html
+      - run: node tools/build/make_html.js
       - name: Scripted strategies
         env:
           STRICT: 1
@@ -89,7 +89,7 @@ jobs:
         with:
           node-version: 20
       - run: npm install
-      - run: npx dendrynexus make-html
+      - run: node tools/build/make_html.js
       - uses: actions/upload-pages-artifact@v3
         with:
           path: out/html

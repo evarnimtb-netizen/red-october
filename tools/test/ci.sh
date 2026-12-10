@@ -6,7 +6,7 @@ cd "$(dirname "$0")/../.."
 RUNS=${RUNS:-30}
 
 echo "== build"
-npx dendrynexus make-html > /dev/null
+node tools/build/make_html.js > /dev/null
 
 echo "== model unit tests"
 node tools/test/test_model.js
