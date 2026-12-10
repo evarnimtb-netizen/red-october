@@ -180,7 +180,7 @@ Hard sets `discard_disabled`, so cards cannot be returned. Easy and Normal allow
 **Cooldowns.** Every name in `Q.timers` is a cooldown in months. Each processed turn subtracts `turn_length` from every timer above zero (floor 0). Timers include the advisor, cabinet and opposition timers (`opp_*`, `cow_*`).
 
 **What a processed turn does, in order** (`post_event`, when `month_actions >= 1`):
-1. Reset `last_advisor_action`, `last_cabinet_action` and `month_complete`.
+1. Reset `last_advisor_action` and `month_complete`.
 2. `turn += 1`, then decrement the cooldowns (above).
 3. Half-month flip: if `turn_length < 1` and `half_month` is 0, `half_month` becomes 1 and the month is not complete. Otherwise `half_month` resets to 0 and the month completes.
 4. `RO.drift`: the country stats, Bolshevik strength, soviet democracy, repression, the Red Army, the four relations, and the fading of campaign boosts.
@@ -1969,10 +1969,6 @@ An advisor appears in these choices only if the party can use them (see the Advi
 
 - **Shown when:** always. It has no conditions and no cooldown.
 - **What it does:** nothing. It uses up the turn's action, so the turn ends. The card says that nothing was done this turn, and nothing was undone.
-
-#### Other pinned card
-
-`cancel_advisor_action.scene.dry` is a supporting scene that gives back the turn's action and resets the cooldown of the last advisor or Cabinet action. It is not a pinned card, and no scene file in the repository links to it by name.
 
 ## The advisors
 

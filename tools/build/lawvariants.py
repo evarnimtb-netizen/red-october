@@ -16,7 +16,7 @@ def law_camps(js):
     law has any, otherwise 1.2 x the fall in relations with the Kadets, 2 x the rise of the Right's threat and the fall in
     relations with the Bolsheviks. Keep the two in step."""
     def total(key):
-        return sum(int(x) for x in re.findall(r'\b%s: (-?\d+)' % key, js))
+        return sum(float(x) for x in re.findall(r'\b%s: (-?\d+(?:\.\d+)?)' % key, js))
     ants = {k: total('ant_' + k) for k in NAMES}
     if any(re.search(r'\bant_%s: ' % k, js) for k in NAMES):
         hits = ants
@@ -51,17 +51,21 @@ WORDS = {
 INTRO = WORDS['law']['intro']
 
 
-def variants(name, head, js, text, tail, prefix, back=False, intro=None, label='', kind='law'):
+def variants(name, head, js, text, tail, prefix, back=False, intro=None, label='', kind='law', force=True):
     """head: header lines of the router (view-if, choose-if...); prefix(style): JS run before the effects; tail: lines after the text.
-    kind: 'law' (the Cabinet) or 'measure' (a deck card)."""
+    kind: 'law' (the Cabinet) or 'measure' (a deck card). force=False leaves out the force option (the Soviet Affairs
+    deck exists only under the Bolsheviks, when there is nobody the party can break, so it would never be shown)."""
     w = WORDS[kind]
     camps = law_camps(js)
     odds = ', '.join('%s [+ odds_%s +]%%' % (NAMES[k], k) for k in camps)
     out = []
-    r = ['@%s' % name] + head + ['', intro or w['intro'], '',
+    if intro is None:
+        intro = w['intro'] if force else w['intro'][:w['intro'].index(' And a party strong enough')]
+    r = ['@%s' % name] + head + ['', intro, '',
          '- @%s_slow: %s' % (name, w['slow']),
-         '- @%s_decree: %s' % (name, w['decree']),
-         '- @%s_force: %s' % (name, w['force'])]
+         '- @%s_decree: %s' % (name, w['decree'])]
+    if force:
+        r.append('- @%s_force: %s' % (name, w['force']))
     if back:
         r.append('- @root: Think again.')
     out.append('\n'.join(r) + '\n')
@@ -82,7 +86,11 @@ RO.law(Q, '%s', () => {
     out.append(block('slow', ['choose-if: resources >= 1', 'subtitle: ' + w['slow_sub'],
                               'unavailable-subtitle: We have nothing to pay the compensation with.'], text + ' ' + w['slow_note']))
     out.append(block('decree', ['subtitle: ' + w['decree_sub']], text))
-    out.append(block('force', ['view-if: bol_regime = 0', 'choose-if: strength >= 18',
+    if not force:
+        return '\n'.join(out)
+    # against the Bolsheviks alone, an alliance with them does not count toward the party's strength (source/model.js)
+    gate = 'strength_bol >= 18' if camps == ['bol'] else 'strength >= 18'
+    out.append(block('force', ['view-if: bol_regime = 0', 'choose-if: ' + gate,
                                'subtitle: Your chance of breaking each camp it angers: %s. Any camp under 45%% is too strong for you, and is left alone.' % odds,
                                'unavailable-subtitle: We lack the force and the allies to break the opposition.'], text + ' [+ law_text +]'))
     return '\n'.join(out)

@@ -34,6 +34,13 @@ test('seats add up to the size of the body', function() {
   assert.strictEqual(total, 703);
 });
 
+test('seats never exceed the size of the body, even when the shares add up to more than 100', function() {
+  var Q = state({res_bol: 30.9, res_sr: 40.9, res_men: 10.9, res_kad: 10.9, res_pop: 0, res_nat: 5.9, res_oth: 5.9, res_lsr: 0, seats_total: 703, lsr_split: 1});
+  RO.recordParliament(Q, 'assembly', 'The Constituent Assembly');
+  var total = Q.parl_assembly.rows.reduce(function(a, r) { return a + r[2]; }, 0);
+  assert.strictEqual(total, 703);
+});
+
 test('the Left SRs are not drawn as a party of their own before the split', function() {
   var Q = state({res_lsr: 0.4, res_sr: 50, res_bol: 49.6, res_lsr_in: 8, seats_total: 100, lsr_split: 0});
   RO.recordParliament(Q, 'congress', 'Congress');
@@ -154,6 +161,23 @@ test('display() publishes the strength and the odds the scenes read', function()
   RO.display(Q);
   assert.ok(typeof Q.strength === 'number' && isFinite(Q.strength));
   ['kad', 'gen', 'bol'].forEach(function(k) { assert.ok(Q['odds_' + k] >= 10 && Q['odds_' + k] <= 90); });
+});
+
+test('against the Bolsheviks an alliance with them does not count toward the party\'s strength', function() {
+  var Q = state({ally_bol: 2});
+  RO.clampStats(Q);
+  RO.display(Q);
+  assert.strictEqual(Q.strength - Q.strength_bol, 8);
+});
+
+test('complaints that creep up by small steps still start the opposition\'s clock again', function() {
+  var Q = state({pol_land: 2, opp_kad_age: 0});
+  RO.oppositionTurn(Q, 1);
+  for (var i = 0; i < 6; i++) {
+    Q.opp_kad_base -= 0.2;  // as if the complaints had grown by 0.2 a month since the clock started
+    RO.oppositionTurn(Q, 1);
+  }
+  assert.ok(Q.opp_kad_age < 6, 'age ' + Q.opp_kad_age);
 });
 
 test('swapping advisors keeps the council at four, with the one chosen in and the one chosen out', function() {

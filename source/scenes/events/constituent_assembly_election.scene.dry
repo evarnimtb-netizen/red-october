@@ -60,7 +60,6 @@ if (Q.player_party == 'menshevik') {
     if (Q.ca_extra == 2) { extra = {sr: 1.08, men: 2.0}; }
 } else {
     if (Q.ca_extra == 3) { extra = {lsr: 1.3}; }
-    if (Q.ca_extra == 1) { extra = {sr: 1.0}; }
 }
 RO.setResults(Q, 'assembly', extra, 703);
 RO.recordParliament(Q, 'assembly', 'The Constituent Assembly');

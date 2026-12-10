@@ -3,7 +3,8 @@
 // usage: node tools/test/playtest.js [runs] [policy] [seed]
 //   policy: random | first | cautious | bot:<name> (tools/test/bots.js)
 // STRICT=1 makes it exit with status 1 on an error, a stuck game or a broken bit of text (for CI).
-// NOISE=p makes a bot pick a random option with probability p. SEED=n makes the games repeatable (game i uses seed n+i).
+// NOISE=p makes a bot pick a random option with probability p. SEED=n makes the games repeatable (game i uses seed n+i);
+// without it a base seed is drawn at random and printed, so that any game, a failing one in CI too, can be replayed.
 // Loads out/game.json (run `npx dendrynexus make-html` first) and plays complete games with a simple policy.
 var path = require('path');
 var fs = require('fs');
@@ -56,14 +57,16 @@ function flat(x) {
 Ui.prototype.displayContent = function(p) { allText.push(flat(p)); };
 Ui.prototype.displayChoices = function(c) { this.choices = c; c.forEach(function(x) { allText.push('CHOICE: ' + flat(x.title) + ' | ' + flat(x.subtitle)); }); };
 Ui.prototype.displayDecks = function(d) { this.decks = d; };
-Ui.prototype.displayHand = function(h, max) { this.hand = h; this.maxCards = max; };
-Ui.prototype.displayPinnedCards = function(c) { this.pinned = c; };
+// the cards in the hand and the pinned cards are text the player sees too: check them for leaks
+function cardText(kind, c) { allText.push(kind + ': ' + flat(c.title) + ' | ' + flat(c.subtitle) + ' | ' + flat(c.unavailableSubtitle)); }
+Ui.prototype.displayHand = function(h, max) { this.hand = h; this.maxCards = max; (h || []).forEach(function(c) { cardText('CARD', c); }); };
+Ui.prototype.displayPinnedCards = function(c) { this.pinned = c; (c || []).forEach(function(x) { cardText('PINNED', x); }); };
 Ui.prototype.removeChoices = function() { this.choices = null; this.decks = []; this.pinned = []; };
 Ui.prototype.displayGameOver = function() { this.over = true; };
 
 function rnd(n) { return Math.floor(Math.random() * n); }
 var NOISE = parseFloat(process.env.NOISE || '0');
-var SEED = process.env.SEED ? parseInt(process.env.SEED, 10) : null;
+var SEED = process.env.SEED ? parseInt(process.env.SEED, 10) : Math.floor(Math.random() * 1e6) * 1000;
 // a seeded Math.random, so that a game can be played again move for move (the engine gets the same seed)
 function seedRandom(seed) {
   var a = seed >>> 0;
@@ -79,7 +82,7 @@ function seedRandom(seed) {
 function playOne(idx) {
   var ui = new Ui();
   var eng = new engine.DendryEngine(ui, game);
-  if (SEED !== null) { seedRandom(SEED + idx); eng.beginGame([SEED + idx]); } else { eng.beginGame(); }
+  seedRandom(SEED + idx); eng.beginGame([SEED + idx]);
   var Q = function() { return eng.state.qualities; };
   var steps = 0, log = [], scenes = [], snaps = {}, banned = {}, lastCard = null, maxwf = 0, maxPinned = 0;
   var picks = [], played = {}, lo = {}, hi = {}, zeroRes = 0, turns = 0, error = null;
@@ -191,9 +194,10 @@ function playOne(idx) {
       }
       if (pick === undefined) {
         // laws with a choice of implementation: the bot's preferred style, by default the law as written
-        var lawRe = bot2.law || /as written/;
+        // (the Cabinet's laws say "as written", the deck cards' measures "Carry it out in full")
+        var lawRe = bot2.law || /as written|Carry it out in full/;
         for (var li = 0; li < avail.length && pick === undefined; li++) { if (prefers(lawRe, cs[avail[li]])) { pick = avail[li]; } }
-        if (pick === undefined) { for (var lj = 0; lj < avail.length && pick === undefined; lj++) { if (/as written/.test(cs[avail[lj]].title)) { pick = avail[lj]; } } }
+        if (pick === undefined) { for (var lj = 0; lj < avail.length && pick === undefined; lj++) { if (/as written|Carry it out in full/.test(cs[avail[lj]].title)) { pick = avail[lj]; } } }
       }
       if (pick === undefined) {
         var nonret2 = avail.filter(function(i) { return !/Return card|Cancel action|Return to main|Never mind|Think again/.test(cs[i].title); });
@@ -265,7 +269,7 @@ if (process.env.JSON) {
   })));
 }
 if (results.length) { console.log('max pinned cards shown: ' + Math.max.apply(null, results.map(function(r) { return r.maxPinned; }))); }
-console.log('policy=' + policy + ' runs=' + runs + ' errors=' + errors);
+console.log('policy=' + policy + ' runs=' + runs + ' errors=' + errors + ' seed=' + SEED + ' (replay game i with SEED=' + SEED + '+i)');
 console.log(JSON.stringify(counts));
 results.filter(function(r) { return !r.game_over; }).slice(0, 5).forEach(function(r) {
   console.log('STUCK', JSON.stringify({steps: r.steps, y: r.year, m: r.month, last: r.lastScenes, log: r.log.slice(-3)}));

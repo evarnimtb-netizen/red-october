@@ -2,7 +2,6 @@ title: Post Event
 new-page: true
 on-arrival: {!
 Q.last_advisor_action = 0;
-Q.last_cabinet_action = 0;
 Q.month_complete = false;
 RO.clampStats(Q);
 RO.updateFactions(Q);

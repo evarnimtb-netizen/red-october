@@ -100,13 +100,14 @@ function numbers() {
   if (risk) { lines.push('WARNING: ' + (risk.level === 2 ? 'as things stand, the party will be driven abroad when the game ends in December 1921: ' : 'the party is close to exile: ') + risk.reasons.join('; ') + '.'); }
   if (q.bol_regime && q.dix >= 34 && q.white_front >= 60) { lines.push('WARNING: the Whites are close. If the front reaches 72, they take Moscow and the game is lost.'); }
   try {
-    var opp = RO.opposition(q), st = r(RO.strength(q));
+    var opp = RO.opposition(q), st = r(RO.strength(q)), AT = RO.STRIKE_AT;
     if (opp.length) {
       lines.push('Opposition: ' + opp.map(function(c) {
-        return c.name + ': ' + antWord(c.ant) + ' ' + r(c.ant) + ' (its strength ' + r(c.power) + (st >= 18 ? '; your chance to break it ' + fl(100 * c.odds) + '%' : '') + ')';
-      }).join('; ') + ' · Your strength ' + st + (st >= 18 ? ', enough to strike' : ', too weak to strike'));
+        var mine = r(RO.strength(q, c.id));
+        return c.name + ': ' + antWord(c.ant) + ' ' + r(c.ant) + ' (its strength ' + r(c.power) + (mine >= AT ? '; your chance to break it ' + fl(100 * c.odds) + '%' : '') + (c.id === 'bol' && mine !== st ? '; your strength against it ' + mine : '') + ')';
+      }).join('; ') + ' · Your strength ' + st + (st >= AT ? ', enough to strike' : ', too weak to strike'));
       lines.push('  (Hostility: at ' + RO.SANCTION_AT + ' a camp tries sanctions, at ' + RO.REVOLT_AT + ' it takes up arms; it needs strength ' + RO.ACT_FROM + ' to act and ' + RO.ARMS_AT +
-        ' to take up arms. At strength 18 you can pass an unpopular law by force; a camp where your chance is under 45% is left alone.)');
+        ' to take up arms. At strength ' + AT + ' you can pass an unpopular law by force; a camp where your chance is under 45% is left alone.)');
     }
   } catch (e) { /* not started */ }
   return lines.join('\n') + '\n';

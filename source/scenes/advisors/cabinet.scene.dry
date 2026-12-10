@@ -359,7 +359,7 @@ The army is told to prepare to attack. The Allies are pleased; the soldiers are 
 
 @war_2_force
 view-if: bol_regime = 0
-choose-if: strength >= 18
+choose-if: strength_bol >= 18
 subtitle: Your chance of breaking each camp it angers: Bolsheviks [+ odds_bol +]%. Any camp under 45% is too strong for you, and is left alone.
 unavailable-subtitle: We lack the force and the allies to break the opposition.
 on-arrival: {!
@@ -440,7 +440,7 @@ Emergency measures give the government the right to arrest agitators and close n
 
 @order_1_force
 view-if: bol_regime = 0
-choose-if: strength >= 18
+choose-if: strength_bol >= 18
 subtitle: Your chance of breaking each camp it angers: Bolsheviks [+ odds_bol +]%. Any camp under 45% is too strong for you, and is left alone.
 unavailable-subtitle: We lack the force and the allies to break the opposition.
 on-arrival: {!
@@ -651,7 +651,7 @@ London and Washington have opened credits to the Provisional Government. They ex
 
 @finance_2_force
 view-if: bol_regime = 0
-choose-if: strength >= 18
+choose-if: strength_bol >= 18
 subtitle: Your chance of breaking each camp it angers: Bolsheviks [+ odds_bol +]%. Any camp under 45% is too strong for you, and is left alone.
 unavailable-subtitle: We lack the force and the allies to break the opposition.
 on-arrival: {!

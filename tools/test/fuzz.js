@@ -21,8 +21,14 @@ var ALLBOTS = [].concat(BOTS.men, BOTS.sr, BOTS.lsr);
 var LOSSES = {kornilov: 1, right_coup: 1, white: 1};
 var HISTORICAL = {exile: 1, one_party: 1, sr_historical: 1, lsr_historical: 1};
 
-var s = SEED0;
-function rand() { s = (s * 1103515245 + 12345) % 2147483648; return s / 2147483648; }
+// a 32-bit generator (mulberry32): exact integer arithmetic with Math.imul, unlike a product past 2^53 in floating point
+var s = SEED0 >>> 0;
+function rand() {
+  s = (s + 0x6D2B79F5) >>> 0;
+  var t = Math.imul(s ^ (s >>> 15), s | 1);
+  t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+  return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+}
 function pick(a) { return a[Math.floor(rand() * a.length)]; }
 
 function config(i) {

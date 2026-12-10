@@ -97,7 +97,6 @@ Q.program_adopted = 0;
 Q.georgia_free = 1;
 Q.has_event = 0;
 Q.last_advisor_action = 0;
-Q.last_cabinet_action = 0;
 
 // ---- relations with the other parties (0-100) ----
 Q.rel_ally = 65;

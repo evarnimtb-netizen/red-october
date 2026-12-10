@@ -1,7 +1,7 @@
 export const meta = {
   name: 'playtest-round',
   description: 'Ten Haiku testers play or read Red October, then findings are merged, checked against the code and written up',
-  whenToUse: 'A round of playtesting of Red October: Fall of Empire. Optional args: {round: 3, only: ["sr-hard-force", ...]} (round names the save files and the report; only picks the testers).',
+  whenToUse: 'A round of playtesting of Red October: Fall of Empire. Args: {round: 4, only: ["sr-hard-force", ...], root: "/path/to/checkout"} (round, required, names the save files and the report; only picks the testers; root defaults to the author's checkout).',
   phases: [
     { title: 'Build', detail: 'build the game once, so every tester plays the same version' },
     { title: 'Play', detail: 'eight testers play full games, two read the scenes', model: 'haiku' },
@@ -15,8 +15,11 @@ export const meta = {
 // report structured findings; the findings are merged, checked against the code, and written to docs/reports/.
 // Nothing in the game is changed by this workflow: fixing is a separate step, in the main session.
 
-const ROUND = (args && args.round) || 2
-const ROOT = '/Users/evarnimtb/Documents/Red October/social_democracy_alternate_history'
+// args.round is required (it names the save files and the report, so a missing one would overwrite an old round);
+// args.root is the checkout to play in, by default the author's own
+if (!args || !args.round) { throw new Error('playtest-round: give the round number, e.g. {round: 4}') }
+const ROUND = args.round
+const ROOT = args.root || '/Users/evarnimtb/Documents/Red October/social_democracy_alternate_history'
 
 const FINDINGS = {
   type: 'object',
