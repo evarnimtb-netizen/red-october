@@ -38,7 +38,7 @@ It plays complete games through the real engine and the real scenes, from the ti
 | `PARTY` | `Mensheviks`, `Socialist Revolutionaries` or `Left SRs` (default Mensheviks) |
 | `DIFF` | `Easy`, `Normal` or `Hard` (default Normal) |
 | `STRICT=1` | Exit with status 1 on an engine error, a game that never ends, text that leaks markup or `undefined`/`NaN`, or an ambiguous `go-to` |
-| `SEED=n` | Repeatable games: game *i* uses seed *n + i*, for both the engine and the player. Replays a reported game exactly. Without it a base seed is drawn at random and printed on the summary line |
+| `SEED=n` | Repeatable games: game *i* uses seed *n + i*, for both the engine and the player. Replays a reported game exactly, on any build of the same source made with `npm run build` (which fixes the scene order). Without it a base seed is drawn at random and printed on the summary line |
 | `NOISE=p` | A bot picks a random option with probability *p* |
 | `JSON=file` | One summary per game (ending, date, legality, extremes of every stat, cards played, events seen) |
 | `PICKS=1` | With `JSON`, also every choice made and snapshots of the state at key events |

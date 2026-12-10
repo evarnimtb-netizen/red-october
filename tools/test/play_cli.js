@@ -10,7 +10,7 @@
 //   node tools/test/play_cli.js advisor <n>                           use pinned card n (advisors, the Cabinet, the Council, Wait and See)
 //   node tools/test/play_cli.js stats                                 every number the game keeps (for spotting oddities)
 //
-// Run `npx dendrynexus make-html` first. Each move prints the new page.
+// Run `node tools/build/make_html.js` first. Each move prints the new page.
 var path = require('path');
 var fs = require('fs');
 global.RO = require('../../source/model.js');

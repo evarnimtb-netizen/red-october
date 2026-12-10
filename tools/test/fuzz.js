@@ -3,7 +3,7 @@
 // strategy and how often it strays from it), and writes docs/reports/fuzz-report.md plus the raw data as JSON.
 // usage: node tools/test/fuzz.js [batches, default 60] [games per batch, default 5] [seed, default the time]
 // Every game has a seed: replay one with   SEED=<seed> PARTY=... DIFF=... NOISE=... node tools/test/playtest.js 1 <policy>
-// (run `npx dendrynexus make-html` first)
+// (run `node tools/build/make_html.js` first)
 var cp = require('child_process');
 var fs = require('fs');
 var os = require('os');

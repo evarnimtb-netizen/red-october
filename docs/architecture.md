@@ -8,7 +8,7 @@ How Red October is put together: the engine, the scenes, the rules model, the we
 source/                         the game
   info.dry                      title, author, IFID
   scenes/*.scene.dry            scenes: events, cards, advisors, the turn loop     ┐
-  qdisplays/*.qdisplay.dry      words for numbers                                  ├─ npx dendrynexus make-html ─> out/game.json
+  qdisplays/*.qdisplay.dry      words for numbers                                  ├─ tools/build/make_html.js ──> out/game.json
   model.js                      the rules (global RO)  ─ tools/build/sync_model.sh ─> out/html/model.js           └─> out/html/core.js
 out/html/                       the web page (served as is by GitHub Pages)
   index.html  game.js  ui.js  game.css  d3-*.js  jquery  img/  music/
@@ -25,7 +25,7 @@ The game is a static web page. There is no server: the state lives in the browse
 - **Decks, hands and pinned cards**: scenes tagged as cards are drawn into a hand; pinned cards are always on the table.
 - **Events**: scenes tagged `event`, offered by `post_event.events_choice` whenever their `view-if` holds, highest `priority` first.
 
-`npx dendrynexus make-html` compiles every `.dry` file under `source/` into `out/game.json`, and packs it with the engine into `out/html/core.js`. Both are build products and are not committed.
+`tools/build/make_html.js` (run by `npm run build`) runs dendrynexus's `make-html`, which compiles every `.dry` file under `source/` into `out/game.json` and packs it with the engine into `out/html/core.js`. Both are build products and are not committed. dendrynexus itself adds the files in the order their reads finish, which follows file sizes and changes from build to build; the engine draws cards and resolves go-to in that order, so the wrapper sorts the files by path first. Two builds of the same source are then byte-identical, and a `SEED=n` game is the same on every build. Use it rather than `npx dendrynexus make-html`.
 
 ## The scenes
 

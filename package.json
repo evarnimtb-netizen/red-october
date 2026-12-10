@@ -4,7 +4,7 @@
   "description": "Red October: Fall of Empire. A strategy game of the Russian Revolution, 1917-1921, for the browser: lead the Mensheviks, the SRs or the Left SRs. A fork of Social Democracy: An Alternate History.",
   "main": "out/html/index.html",
   "scripts": {
-    "build": "npx dendrynexus make-html && sh tools/build/sync_model.sh",
+    "build": "node tools/build/make_html.js && sh tools/build/sync_model.sh",
     "test": "bash tools/test/ci.sh",
     "test:model": "node tools/test/test_model.js",
     "playtest": "node tools/test/playtest.js",

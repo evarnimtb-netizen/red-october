@@ -5,7 +5,7 @@
 // STRICT=1 makes it exit with status 1 on an error, a stuck game or a broken bit of text (for CI).
 // NOISE=p makes a bot pick a random option with probability p. SEED=n makes the games repeatable (game i uses seed n+i);
 // without it a base seed is drawn at random and printed, so that any game, a failing one in CI too, can be replayed.
-// Loads out/game.json (run `npx dendrynexus make-html` first) and plays complete games with a simple policy.
+// Loads out/game.json (run `node tools/build/make_html.js` first) and plays complete games with a simple policy.
 var path = require('path');
 var fs = require('fs');
 global.RO = require('../../source/model.js');

@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Balance report: plays every party with random-but-sensible play (cautious) and with its scripted strategies, and writes
 // docs/reports/balance.md: how often each ending comes up, how often the opposition moves, and how the party's support fares.
-// usage: node tools/test/balance_report.js [games per row, default 100] [seed, default 1]   (run `npx dendrynexus make-html` first)
+// usage: node tools/test/balance_report.js [games per row, default 100] [seed, default 1]   (run `node tools/build/make_html.js` first)
 // The games are seeded, so the same build gives the same report: compare two builds with the same seed.
 var cp = require('child_process');
 var fs = require('fs');
