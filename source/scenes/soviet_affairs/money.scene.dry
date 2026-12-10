@@ -17,11 +17,10 @@ on-arrival: month_actions += 1; money_timer = 3
 @market
 view-if: dix < 100
 
-How should the party go about it? Cautiously, with compromises, it will cost a resource, do less and anger less. In full, it will do all that it says, and its opponents will answer. And a party strong enough can carry it out and break its opponents.
+How should the party go about it? Cautiously, with compromises, it will cost a resource, do less and anger less. In full, it will do all that it says, and its opponents will answer.
 
 - @market_slow: Go about it cautiously, with compromises.
 - @market_decree: Carry it out in full.
-- @market_force: Carry it out in full, and break any opposition by force.
 
 @market_slow
 choose-if: resources >= 1
@@ -52,21 +51,6 @@ RO.boost(Q, {peasants: 3, workers: 1});
 The party's resolutions for a free grain market were read out at every congress that would hear them. In the provinces where the local authorities listened, grain came to market and the ruble was worth something again. In Moscow, the Cheka took note.
 
 
-
-@market_force
-view-if: bol_regime = 0
-choose-if: strength >= 18
-subtitle: Your chance of breaking each camp it angers: Bolsheviks [+ odds_bol +]%. Any camp under 45% is too strong for you, and is left alone.
-unavailable-subtitle: We lack the force and the allies to break the opposition.
-on-arrival: {!
-
-RO.law(Q, 'force', () => {
-RO.add(Q, {ruble: 4, bread: 2, rel_bol: -4, repression: 1});
-RO.boost(Q, {peasants: 3, workers: 1});
-}, "Campaign for a free grain market in place of requisitioning");
-!}
-
-The party's resolutions for a free grain market were read out at every congress that would hear them. In the provinces where the local authorities listened, grain came to market and the ruble was worth something again. In Moscow, the Cheka took note. [+ law_text +]
 
 @coops
 on-arrival: {!

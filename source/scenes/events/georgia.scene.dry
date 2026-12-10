@@ -36,7 +36,6 @@ Georgia has opened its doors to Menshevik exiles and its press to Menshevik writ
 on-arrival: {!
 RO.fac(Q, 'defencist', 0, 3);
 RO.add(Q, {rel_bol: 1});
-Q.georgia_support = (Q.georgia_support || 0) + 0;
 !}
 
 We said that the party's struggle was in Russia, where the workers are. The Georgian comrades did not argue, but noted it.

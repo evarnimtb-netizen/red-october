@@ -21,7 +21,7 @@ if (Q.hold_ok) {
     for (var f of Q.factions) { RO.fac(Q, f, 0, -8); }
 } else {
     Q.members -= Math.round(Q.members * 0.2);
-    Q.bund_strength = 15;
+    if (!Q.bund_gone) { Q.bund_strength = 15; }
     RO.fac(Q, 'intl', -8, 6);
     RO.add(Q, {rel_bol: 6});
 }
@@ -39,7 +39,7 @@ The Congress broke up in disorder. The pro-Bolshevik wing left, to form the Part
 @split
 on-arrival: {!
 Q.members -= Math.round(Q.members * 0.25);
-Q.bund_strength = 15;
+if (!Q.bund_gone) { Q.bund_strength = 15; }
 RO.fac(Q, 'intl', -10, 5);
 RO.add(Q, {rel_bol: 6});
 RO.boost(Q, {peasants: -1});

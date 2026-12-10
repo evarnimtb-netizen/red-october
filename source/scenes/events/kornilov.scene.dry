@@ -39,6 +39,7 @@ The Soviet set up the Committee, and [? if bol_freed = 0 : the Bolshevik leaders
 - @kornilov_result: Continue...
 
 @gov
+view-if: player_party != 'lsr'
 choose-if: rel_ally >= 50
 unavailable-subtitle: The [+ partner_name +] will not agree to this.
 on-arrival: {!

@@ -27,7 +27,7 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.11'
-      - run: npm install
+      - run: npm ci
       - name: Build
         run: node tools/build/make_html.js
       - name: Model unit tests
@@ -51,13 +51,15 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 20
-      - run: npm install
+      - run: npm ci
       - run: node tools/build/make_html.js
       - name: Full games (${{ matrix.party }}, ${{ matrix.difficulty }})
         env:
           PARTY: ${{ matrix.party }}
           DIFF: ${{ matrix.difficulty }}
           STRICT: 1
+        # an explicit bash shell runs with -o pipefail: without it a failing playtest piped into tail passes the step
+        shell: bash
         run: |
           node tools/test/playtest.js 40 cautious | tail -4
           node tools/test/playtest.js 20 random | tail -4
@@ -69,11 +71,12 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 20
-      - run: npm install
+      - run: npm ci
       - run: node tools/build/make_html.js
       - name: Scripted strategies
         env:
           STRICT: 1
+        shell: bash
         run: |
           for BOT in democrat vikzhelist opposition whiteaid persuader; do PARTY="Mensheviks" node tools/test/playtest.js 10 "bot:$BOT" | tail -2; done
           for BOT in sr_land sr_komuch sr_peasant socializer breaker; do PARTY="Socialist Revolutionaries" node tools/test/playtest.js 10 "bot:$BOT" | tail -2; done
@@ -88,7 +91,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 20
-      - run: npm install
+      - run: npm ci
       - run: node tools/build/make_html.js
       - uses: actions/upload-pages-artifact@v3
         with:

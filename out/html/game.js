@@ -33,15 +33,6 @@
     }
   };
 
-  window.showMods = function() {
-    window.hideOptions();
-    if (window.dendryUI.dendryEngine.state.sceneId.startsWith('mod_loader')) {
-        window.dendryUI.dendryEngine.goToScene('backSpecialScene');
-    } else {
-        window.dendryUI.dendryEngine.goToScene('mod_loader');
-    }
-  };
-
   // TODO: update audio displays
   window.updateAudio = function(song) {
       var now_playing = document.getElementById('currently_playing');
@@ -50,6 +41,7 @@
           now_playing.textContent = a[a.length-1];
       } else {
           var s = window.dendryUI.currentAudioURL;
+          if (!s) { now_playing.textContent = ''; return; }
           var a = s.split('/');
           now_playing.textContent = a[a.length-1];
       }
@@ -77,7 +69,6 @@
             window.dendryUI.currentAudio.play();
             document.getElementById('pause-button-image').style.display = "inline";
             document.getElementById('play-button-image').style.display = "none";
-            document.getElementById('pause-button');
             document.getElementById('pause-button-text').textContent = "Pause";
           } else {
             window.dendryUI.currentAudio.pause();

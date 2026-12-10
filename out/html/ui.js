@@ -6,6 +6,16 @@
 
   function engine() { return window.dendryUI && window.dendryUI.dendryEngine; }
   function qualities() { var e = engine(); return e && e.state ? e.state.qualities : null; }
+  // What the panels show: a copy of the qualities with the derived numbers (factions as shares, dissent, polls, the
+  // rounded d_* values) brought up to date. The live qualities are not touched, so the game in the browser runs exactly
+  // as the headless tests run it, where these are recomputed only at the turn (post_event.scene.dry).
+  function shown() {
+    var Q = qualities();
+    if (!Q || Q.started !== 1 || !window.RO) { return Q; }
+    var V = Object.assign({}, Q);
+    try { window.RO.updateFactions(V); window.RO.updatePolls(V); window.RO.display(V); } catch (e) { return Q; }
+    return V;
+  }
   function sceneId() { var e = engine(); return e && e.state ? (e.state.sceneId || '') : ''; }
   function esc(s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
   function num(x) { return typeof x === 'number' && isFinite(x) ? x : 0; }
@@ -111,7 +121,7 @@
       add('grievance', r1(RO.grievance(Q)));
       add('Bolshevik power (insurrection)', r1(RO.bolPower(Q)));
       add('Kornilov force / resistance', r1(RO.kornilovForce(Q)) + ' / ' + r1(RO.kornilovResistance(Q, 0)));
-      add('strength (break threshold 18)', r1(RO.strength(Q)));
+      add('strength (break threshold ' + RO.STRIKE_AT + ')', r1(RO.strength(Q)));
       var off = RO.offence(Q);
       RO.CAMPS.forEach(function(k) {
         add('hostility ' + k + ' (now / target / months)', r1(Q['ant_' + k]) + ' / ' + r1(RO.campTarget(Q, k, off)) + ' / ' + r1(Q['opp_' + k + '_age']));
@@ -306,7 +316,7 @@
   function drawPanelParliament() {
     var el = $('#support_panel .pp-chart');
     if (!el.length || !panelRec) { return; }
-    var Q = qualities();
+    var Q = shown();
     drawParliament(el[0], panelRec, Q, {width: Math.max(200, ($('#support_panel').width() || 240) - 16), still: true});
   }
 
@@ -317,10 +327,12 @@
     if (!camps.length) {
       return h + '<div class="sb-note">' + (Q.bol_regime ? 'The Bolsheviks hold power: the Kadets are banned, the generals are fighting the Civil War, and the open politics of 1917 is over. The camps no longer answer your policies; the Cheka does.' : 'No camp is organised against you now.') + '</div>';
     }
-    var st = Math.round(window.RO.strength(Q));
-    h += '<div class="opp-camp"><div class="sb-label"><span>Your strength</span><span class="sb-word">' + st + (st >= 18 ? ' · enough to strike' : ' · too weak to strike') + '</span></div>' +
-         '<div class="sb-bar opp-bar"><div class="sb-fill" style="width:' + clamp(st * 2, 0, 100) + '%;background:#4a6a8a"></div><i class="opp-tick" style="left:36%"></i></div>' +
-         '<div class="rs-meta">From your allies, the militia, the army, your resources and the soviets behind you. At 18 you can pass an unpopular law and break its opponents by force.</div></div>';
+    var AT = window.RO.STRIKE_AT, st = Math.round(window.RO.strength(Q)), stBol = Math.round(window.RO.strength(Q, 'bol'));
+    var hasBol = camps.some(function(c) { return c.id === 'bol'; });
+    h += '<div class="opp-camp"><div class="sb-label"><span>Your strength</span><span class="sb-word">' + st + (st >= AT ? ' · enough to strike' : ' · too weak to strike') + '</span></div>' +
+         '<div class="sb-bar opp-bar"><div class="sb-fill" style="width:' + clamp(st * 2, 0, 100) + '%;background:#4a6a8a"></div><i class="opp-tick" style="left:' + (2 * AT) + '%"></i></div>' +
+         '<div class="rs-meta">From your allies, the militia, the army, your resources and the soviets behind you. At ' + AT + ' you can pass an unpopular law and break its opponents by force.' +
+         (hasBol && stBol !== st ? ' Against the Bolsheviks your alliance with them does not count: there your strength is ' + stBol + (stBol >= AT ? '.' : ', too weak to strike.') : '') + '</div></div>';
     camps.forEach(function(c) {
       var a = Math.round(c.ant), objects = c.why.filter(function(w) { return w.s > 0; }).slice(0, 3);
       var likes = c.why.filter(function(w) { return w.s < 0; }).slice(0, 1);
@@ -329,7 +341,7 @@
            '<i class="opp-tick" style="left:' + window.RO.SANCTION_AT + '%"></i><i class="opp-tick" style="left:' + window.RO.REVOLT_AT + '%"></i></div>';
       var pw = Math.round(c.power);
       h += '<div class="rs-meta">Its strength: ' + pw + ' · ' + (!c.canAct ? 'too weak to act, it can only grumble' : (!c.canArm ? 'strong enough to sanction you, not to take up arms' : 'strong enough to take up arms')) + '.</div>';
-      if (st >= 18) { h += '<div class="rs-meta">Chance to break it by force: ' + Math.floor(c.odds * 100) + '%' + (c.odds < 0.45 ? ' (a law\'s force option leaves it alone below 45%)' : '') + '.</div>'; }
+      if ((c.id === 'bol' ? stBol : st) >= AT) { h += '<div class="rs-meta">Chance to break it by force: ' + Math.floor(c.odds * 100) + '%' + (c.odds < 0.45 ? ' (a law\'s force option leaves it alone below 45%)' : '') + '.</div>'; }
       if (c.pending) { h += '<div class="rs-meta opp-alert">' + (c.pending === 2 ? 'An uprising is under way.' : 'Sanctions are coming.') + '</div>'; }
       else if (c.cooling) { h += '<div class="rs-meta">It has just acted, and is regrouping.</div>'; }
       if (objects.length) { h += '<div class="rs-meta">Objects to: ' + objects.map(function(w) { return esc(w.t); }).join('; ') + '.</div>'; }
@@ -346,7 +358,7 @@
 
   // opp: the camps from RO.opposition, when the caller has them already
   function renderRight(opp) {
-    var Q = qualities();
+    var Q = shown();
     var side = $('#support_sidebar');
     if (!Q || Q.started !== 1 || !window.RO || sceneId().indexOf('root.') === 0) { side.hide(); return; }
     side.show();
@@ -418,7 +430,7 @@
   var sidebarTimer = null;
   function drawSidebar() {
     sidebarTimer = null;
-    var Q = qualities();
+    var Q = shown();
     if (!Q || Q.started !== 1 || !window.RO || sceneId().indexOf('root.') === 0) { return; }
     var opp = oppositionOf(Q);
     renderMobileBar(Q, true, opp);
@@ -442,8 +454,6 @@
       return;
     }
     $('#stats_sidebar').show();
-    // refresh the derived numbers (polls, rounded stats) before drawing
-    try { window.RO.updateFactions(Q); window.RO.updatePolls(Q); window.RO.display(Q); } catch (e) { /* the engine will recompute at the next turn */ }
     if (!sidebarTimer) { sidebarTimer = setTimeout(drawSidebar, 0); }
   };
 
@@ -510,10 +520,10 @@
   function quietScene(id) {
     return id === 'root' || id.indexOf('root.') === 0 || id === 'main' || id.indexOf('main.') === 0 || id.indexOf('post_event') === 0 ||
            id === 'status' || id.indexOf('status.') === 0 || id.indexOf('library') === 0 || id.indexOf('credits') === 0 ||
-           id === 'cancel_advisor_action' || id === 'easy_discard' || id === 'return' || id.indexOf('game_over') === 0;
+           id === 'easy_discard' || id.indexOf('game_over') === 0;
   }
   function showEffects() {
-    var Q = qualities();
+    var Q = shown();
     if (!Q || Q.started !== 1) { lastSnap = null; turnSnap = null; prevTurnSnap = null; return; }
     var id = sceneId();
     var now = snapshot(Q);

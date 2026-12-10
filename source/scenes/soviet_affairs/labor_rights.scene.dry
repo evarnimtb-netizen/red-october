@@ -25,11 +25,10 @@ The Soviet debated the petition for a whole afternoon. It was rejected, but the 
 
 @strike
 
-How should the party go about it? Cautiously, with compromises, it will cost a resource, do less and anger less. In full, it will do all that it says, and its opponents will answer. And a party strong enough can carry it out and break its opponents.
+How should the party go about it? Cautiously, with compromises, it will cost a resource, do less and anger less. In full, it will do all that it says, and its opponents will answer.
 
 - @strike_slow: Go about it cautiously, with compromises.
 - @strike_decree: Carry it out in full.
-- @strike_force: Carry it out in full, and break any opposition by force.
 
 @strike_slow
 choose-if: resources >= 1
@@ -64,23 +63,6 @@ if (Q.legality > 1 && Q.repression >= 25) { Q.legality -= 1; }
 The railwaymen and printers stopped work for a day. [? if bol_regime = 1 and dix >= 23 : The Cheka ?][? if bol_regime = 1 and dix < 23 : The Military Revolutionary Committee ?][? if bol_regime = 0 : The militia ?]arrested several strike leaders, including two of our own.
 
 
-
-@strike_force
-view-if: bol_regime = 0
-choose-if: strength >= 18
-subtitle: Your chance of breaking each camp it angers: Bolsheviks [+ odds_bol +]%. Any camp under 45% is too strong for you, and is left alone.
-unavailable-subtitle: We lack the force and the allies to break the opposition.
-on-arrival: {!
-
-RO.law(Q, 'force', () => {
-RO.boost(Q, {workers: 6, railway: 6});
-RO.add(Q, {bread: -3, repression: 5, soviet_democracy: 2, rel_bol: -4});
-RO.fac(Q, 'unions', 3, -4);
-if (Q.legality > 1 && Q.repression >= 25) { Q.legality -= 1; }
-}, "Back a railway and printers' strike in defence of union rights");
-!}
-
-The railwaymen and printers stopped work for a day. [? if bol_regime = 1 and dix >= 23 : The Cheka ?][? if bol_regime = 1 and dix < 23 : The Military Revolutionary Committee ?][? if bol_regime = 0 : The militia ?]arrested several strike leaders, including two of our own. [+ law_text +]
 
 @compromise
 on-arrival: {!

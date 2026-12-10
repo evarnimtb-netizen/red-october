@@ -25,7 +25,7 @@ for PARTY in "Mensheviks" "Socialist Revolutionaries" "Left SRs"; do
   done
 done
 echo "-- scripted strategies"
-for BOT in democrat vikzhelist whiteaid; do PARTY="Mensheviks" STRICT=1 node tools/test/playtest.js 10 "bot:$BOT" | tail -2; done
-for BOT in sr_land sr_komuch socializer breaker; do PARTY="Socialist Revolutionaries" STRICT=1 node tools/test/playtest.js 10 "bot:$BOT" | tail -2; done
+for BOT in democrat vikzhelist opposition whiteaid persuader; do PARTY="Mensheviks" STRICT=1 node tools/test/playtest.js 10 "bot:$BOT" | tail -2; done
+for BOT in sr_land sr_komuch sr_peasant socializer breaker; do PARTY="Socialist Revolutionaries" STRICT=1 node tools/test/playtest.js 10 "bot:$BOT" | tail -2; done
 for BOT in lsr_coalition lsr_rising lsr_villages; do PARTY="Left SRs" STRICT=1 node tools/test/playtest.js 10 "bot:$BOT" | tail -2; done
 echo "== all checks passed"

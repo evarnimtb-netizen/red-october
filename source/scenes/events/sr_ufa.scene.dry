@@ -32,7 +32,8 @@ The Central Committee voted by a narrow margin to renounce armed struggle agains
 @expel
 on-arrival: {!
 Q.members -= 10 * Q.mem_scale;
-Q.bund_strength = 0;
+// the Ufa group leaves the party: the current is gone for good, as when a current walks out (party_crisis.scene.dry)
+Q.bund_strength = 0; Q.bund_dissent = 0; Q.bund_gone = 1;
 RO.fac(Q, 'rightdef', 2, 0);
 RO.add(Q, {rel_bol: -2});
 RO.boost(Q, {peasants: -2});

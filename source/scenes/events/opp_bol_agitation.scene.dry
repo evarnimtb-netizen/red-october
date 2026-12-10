@@ -50,7 +50,7 @@ RO.boost(Q, {workers: -3, soldiers: -2});
 We said nothing, and the Bolsheviks said everything. The garrisons and the factories are listening to them, and they are not listening to us.
 
 @break
-choose-if: strength >= 18
+choose-if: strength_bol >= 18
 subtitle: Chance of breaking them: [+ odds_bol +]%. A failure makes them angrier.
 unavailable-subtitle: We lack the force and the allies for this.
 on-arrival: {!

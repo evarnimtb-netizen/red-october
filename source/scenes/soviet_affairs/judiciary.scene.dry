@@ -16,11 +16,10 @@ on-arrival: month_actions += 1; judiciary_timer = 3
 
 @public
 
-How should the party go about it? Cautiously, with compromises, it will cost a resource, do less and anger less. In full, it will do all that it says, and its opponents will answer. And a party strong enough can carry it out and break its opponents.
+How should the party go about it? Cautiously, with compromises, it will cost a resource, do less and anger less. In full, it will do all that it says, and its opponents will answer.
 
 - @public_slow: Go about it cautiously, with compromises.
 - @public_decree: Carry it out in full.
-- @public_force: Carry it out in full, and break any opposition by force.
 
 @public_slow
 choose-if: resources >= 1
@@ -55,23 +54,6 @@ if (Q.repression >= 30 && Q.legality > 1) { Q.legality -= 1; }
 A public campaign for the prisoners filled our meetings with relatives. Some were released. Some of those who organised it were not.
 
 
-
-@public_force
-view-if: bol_regime = 0
-choose-if: strength >= 18
-subtitle: Your chance of breaking each camp it angers: Bolsheviks [+ odds_bol +]%. Any camp under 45% is too strong for you, and is left alone.
-unavailable-subtitle: We lack the force and the allies to break the opposition.
-on-arrival: {!
-
-RO.law(Q, 'force', () => {
-RO.add(Q, {repression: -3, rel_bol: -3, soviet_democracy: 2});
-RO.boost(Q, {workers: 3, middle: 2});
-RO.fac(Q, 'intl', 1, -2);
-if (Q.repression >= 30 && Q.legality > 1) { Q.legality -= 1; }
-}, "Launch a public campaign for the prisoners");
-!}
-
-A public campaign for the prisoners filled our meetings with relatives. Some were released. Some of those who organised it were not. [+ law_text +]
 
 @quiet
 choose-if: rel_bol >= 35

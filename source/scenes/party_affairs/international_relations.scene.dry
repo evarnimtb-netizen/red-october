@@ -31,7 +31,6 @@ The Soviet has invited the European socialists to meet in Stockholm to find a co
 view-if: bol_regime = 1
 on-arrival: {!
 RO.add(Q, {repression: -3});
-if (Q.legality <= 1 && Q.stockholm_ok) { Q.legality += 0; }
 RO.fac(Q, 'intl', 1, -2);
 Q.foreign_pressure = (Q.foreign_pressure || 0) + 1;
 !}

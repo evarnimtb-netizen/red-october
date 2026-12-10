@@ -38,7 +38,7 @@ The game is a static web page. There is no server: the state lives in the browse
 | `party_affairs/`, `coalition_affairs/`, `soviet_affairs/` | The three decks. Coalition Affairs is the 1917 government's agenda; Soviet Affairs is 1918-1921. |
 | `advisors/` | One pinned card per advisor (generated), the Cabinet (generated), the Council and Wait and See. |
 | `game_over.scene.dry` | Resolves `ending = 'final'` into one of the endings, awards achievements, and shows the ending text, the recap and the achievements page. |
-| `status`, `library`, `credits`, `return`, `easy_discard`, `cancel_advisor_action` | Supporting pages. |
+| `status`, `library`, `credits`, `easy_discard` | Supporting pages. |
 
 The clock is the quality `dix = (year - 1917) * 24 + (month - 1) * 2 + half`. Turns are half a month long until the calendar reform of February 1918, and a month long afterwards (`turn_length`). Events are gated on `dix`, so `dix >= 20` means "from early November 1917".
 

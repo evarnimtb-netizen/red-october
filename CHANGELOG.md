@@ -2,6 +2,33 @@
 
 This changelog covers the Red October fork only and follows the format of [Keep a Changelog](https://keepachangelog.com). The game has no numbered releases yet, so entries are grouped by date, newest first, and the history of the original game is in [docs/upstream/social-democracy-changes.txt](docs/upstream/social-democracy-changes.txt).
 
+## 2026-12-10: code review fixes
+
+### Fixed
+
+- CI: the playtest and bot steps piped `playtest.js` into `tail` under GitHub's default shell, which has no `pipefail`, so a STRICT failure could never fail the run. Those steps now run with `shell: bash`. CI installs with `npm ci`, so it uses the engine commit pinned in the lockfile.
+- `npm test` (`tools/test/ci.sh`) now runs the same bots as CI (`opposition`, `persuader` and `sr_peasant` were missing), and the balance report has a `persuader` row.
+- Every playtest game is seeded: without `SEED` a base seed is drawn and printed, so any game, a failing CI game too, can be replayed. `balance_report.js` takes a seed (default 1), so the same build gives the same report. The fuzz test's generator is now exact 32-bit arithmetic.
+- The playtester's text-leak check also reads the titles and subtitles of the cards in the hand and the pinned cards.
+- Bots carried out every deck-card measure the cautious way, because their fallback looked only for "as written" (the Cabinet's wording). They now carry measures out in full too, as the strategies intended.
+- The browser no longer changes the game state when it draws the panels. The sidebar used to recompute factions, dissent and polls on the live state after every choice; the headless tests never did that. It now computes them on a copy.
+- Removed the Mods button, which opened a scene that does not exist. Fixed a crash in `updateAudio` with no track playing.
+- Your strength against the Bolsheviks no longer counts your alliance with them, or the arms they lent you. `display()` publishes `strength_bol`, and the Bolshevik-only force options (Shut down Pravda, three Cabinet laws) use it. The sidebar and `play_cli.js` show it, and the threshold is `RO.STRIKE_AT` instead of a repeated 18.
+- The Soviet Affairs measures lose their force option. It needed `bol_regime = 0`, and the deck exists only under the Bolsheviks, so it could never be shown. `lawvariants.py` also reads fractional changes when it decides which camps a law angers.
+- Kornilov: a Left SR player, still a faction of the SR party, can no longer "form a government without the Kadets".
+- The Ufa delegation that leaves the SRs takes its current with it for good (`bund_gone`). The Left SR October 1918 congress no longer brings back a current that has gone.
+- Parliament seats can no longer exceed the size of the body when the shares add up to more than 100. A relations base set to 0 is kept instead of being replaced by the default.
+- Removed dead code: `return.scene.dry`, `cancel_advisor_action.scene.dry`, `last_cabinet_action`, the unused `deck_size` and `stockholm_ok` checks, two no-op lines, and the unused `d3-linegraph.js`. The saved playtest workflow takes `{round, root}` and requires the round.
+
+### Balance
+
+These change the numbers in the balance and fuzz reports, which are not regenerated here:
+- The bots now carry deck measures out in full instead of cautiously.
+- The opposition's grievance clock now restarts when complaints creep up by small steps, not only on a jump of half a point in one month, so slowly growing complaints fade less.
+- Bolshevik force options and odds no longer count a Bolshevik alliance.
+- Left SRs lose one Kornilov option.
+- The balance report is now seeded.
+
 ## 2026-12-10: reproducible builds
 
 ### Fixed

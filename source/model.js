@@ -242,6 +242,8 @@ var RO = (function() {
   }
 
   // Store percentages of the current arena as Q.poll_<party> (rounded) for the sidebar.
+  function orDefault(x, d) { return (x === undefined || x === null) ? d : x; }
+
   function updatePolls(Q) {
     var r = arenaResult(Q, currentArena(Q));
     for (var pi = 0; pi < PARTIES.length; pi++) {
@@ -352,7 +354,8 @@ var RO = (function() {
     }
     // relations with other parties drift back toward where they started unless tended: goodwill fades a little more
     // slowly than quarrels heal
-    var relBase = {rel_ally: Q.rel_base_ally || 55, rel_lsr: Q.rel_base_lsr || 30, rel_bol: Q.rel_base_bol || 25, rel_kad: Q.rel_base_kad || 30};
+    // (a base set to 0 is kept: only a missing one takes the default)
+    var relBase = {rel_ally: orDefault(Q.rel_base_ally, 55), rel_lsr: orDefault(Q.rel_base_lsr, 30), rel_bol: orDefault(Q.rel_base_bol, 25), rel_kad: orDefault(Q.rel_base_kad, 30)};
     for (var rk in relBase) {
       Q[rk] += (relBase[rk] - Q[rk]) * (Q[rk] > relBase[rk] ? REL_FADE + REL_FADE_DIFF * (Q.difficulty || 0) : 0.08) * tl;
     }
@@ -383,7 +386,10 @@ var RO = (function() {
     }
     Q.d_dissent = Math.round(Q.dissent * 100);
     Q.d_grievance = Math.round(grievance(Q));
+    // the party's strength against the Kadets and the generals; against the Bolsheviks an alliance with them, and
+    // the arms they lent, do not count (strength(Q, 'bol')), so a Bolshevik-only force option uses strength_bol
     Q.strength = Math.round(strength(Q));
+    Q.strength_bol = Math.round(strength(Q, 'bol'));
     // rounded down, so that a chance shown as 45% always passes the rules' 0.45 test (oppositionTurn, law)
     CAMPS.forEach(function(k) { Q['odds_' + k] = Math.floor(100 * squashOdds(Q, k)); });
   }
@@ -780,6 +786,11 @@ var RO = (function() {
     });
     rem.sort(function(a, b) { return b[0] - a[0]; });
     for (i = 0; sum < total; i++) { seats[rem[i % rem.length][1]]++; sum++; }
+    // shares that add up to more than 100 can floor to more seats than there are: take the extra from the smallest
+    // remainders, never below zero
+    for (i = rem.length - 1; sum > total; i = (i - 1 + rem.length) % rem.length) {
+      if (seats[rem[i][1]] > 0) { seats[rem[i][1]]--; sum--; }
+    }
     return seats;
   }
   function parlRecord(title, total, shares, lsrInPercent) {
@@ -845,6 +856,8 @@ var RO = (function() {
   var CAMPS = ['kad', 'gen', 'bol'];
   var CAMP_NAMES = {kad: 'The Kadets and the propertied classes', gen: 'The generals and the Right', bol: 'The Bolsheviks'};
   var SANCTION_AT = 40, REVOLT_AT = 70;
+  // the strength a party needs to pass a law by force or break a camp (the scenes' `strength >= 18`)
+  var STRIKE_AT = 18;
 
   function campActive(Q, k) {
     if (Q.bol_regime) { return false; }
@@ -1088,9 +1101,11 @@ var RO = (function() {
     var off = offence(Q);
     CAMPS.forEach(function(k) {
       var key = 'ant_' + k, cur = Q[key] || 0, score = off[k].score;
-      if (score > (Q['opp_' + k + '_base'] || 0) + 0.5) { Q['opp_' + k + '_age'] = 0; }
-      else { Q['opp_' + k + '_age'] = (Q['opp_' + k + '_age'] || 0) + tl; }
-      Q['opp_' + k + '_base'] = score;
+      // the base is the level of the complaints when the clock last started (or lower, if they have eased since), so
+      // complaints that creep up by small steps start the clock again once they have grown by half a point in all
+      var base = Q['opp_' + k + '_base'] || 0;
+      if (score > base + 0.5) { Q['opp_' + k + '_age'] = 0; Q['opp_' + k + '_base'] = score; }
+      else { Q['opp_' + k + '_age'] = (Q['opp_' + k + '_age'] || 0) + tl; Q['opp_' + k + '_base'] = Math.min(base, score); }
       var target = campTarget(Q, k, off);
       var rate = target > cur ? RISE_RATE : FALL_RATE;
       Q[key] = clamp(cur + (target - cur) * Math.min(1, rate * tl), 0, 100);
@@ -1192,7 +1207,7 @@ var RO = (function() {
     return out.filter(function(id, i) { return out.indexOf(id) === i; });
   }
 
-  return {ACHIEVEMENTS: ACHIEVEMENTS, achievementsAtEnd: achievementsAtEnd, WON_ENDINGS: WON_ENDINGS, exileRisk: exileRisk, allianceBlocker: allianceBlocker, campPower: campPower, campReadiness: campReadiness, ACT_FROM: ACT_FROM, ARMS_AT: ARMS_AT, campTarget: campTarget, recordTurn: recordTurn, law: law, lawHits: lawHits, breakCamp: breakCamp, squash: squash, squashAll: squashAll, squashOdds: squashOdds, strength: strength, allyPower: allyPower, recordParliament: recordParliament, projectParliament: projectParliament, PARL_SIZE: PARL_SIZE, oppositionTurn: oppositionTurn, opposition: opposition, offence: offence, rollback: rollback, mainGrievance: mainGrievance, CAMPS: CAMPS, CAMP_NAMES: CAMP_NAMES, SANCTION_AT: SANCTION_AT, REVOLT_AT: REVOLT_AT, classSupport: classSupport, popularity: popularity, BOOST_GROUPS: BOOST_GROUPS, CLASS_NAMES: CLASS_NAMES, policyDrift: policyDrift, syncAdvisors: syncAdvisors, reshuffleCouncil: reshuffleCouncil, callAdvisor: callAdvisor, swapAdvisor: swapAdvisor, replaceAdvisor: replaceAdvisor, advisorsAvailable: advisorsAvailable, allianceTarget: allianceTarget, formalize: formalize, levelName: levelName, alliancesTurn: alliancesTurn, worldTurmoil: worldTurmoil, fault: fault, allySlot: allySlot, compatible: compatible, chance: chance, PARTY: PARTY, initParty: initParty, boost: boost, fac: fac, add: add, pay: pay, display: display, GROUPS: GROUPS, PARTIES: PARTIES, PARTY_NAMES: PARTY_NAMES, FACTIONS: FACTIONS, BASE: BASE,
+  return {ACHIEVEMENTS: ACHIEVEMENTS, achievementsAtEnd: achievementsAtEnd, WON_ENDINGS: WON_ENDINGS, exileRisk: exileRisk, allianceBlocker: allianceBlocker, campPower: campPower, campReadiness: campReadiness, ACT_FROM: ACT_FROM, ARMS_AT: ARMS_AT, campTarget: campTarget, recordTurn: recordTurn, law: law, lawHits: lawHits, breakCamp: breakCamp, squash: squash, squashAll: squashAll, squashOdds: squashOdds, strength: strength, allyPower: allyPower, recordParliament: recordParliament, projectParliament: projectParliament, PARL_SIZE: PARL_SIZE, oppositionTurn: oppositionTurn, opposition: opposition, offence: offence, rollback: rollback, mainGrievance: mainGrievance, CAMPS: CAMPS, CAMP_NAMES: CAMP_NAMES, SANCTION_AT: SANCTION_AT, REVOLT_AT: REVOLT_AT, STRIKE_AT: STRIKE_AT, classSupport: classSupport, popularity: popularity, BOOST_GROUPS: BOOST_GROUPS, CLASS_NAMES: CLASS_NAMES, policyDrift: policyDrift, syncAdvisors: syncAdvisors, reshuffleCouncil: reshuffleCouncil, callAdvisor: callAdvisor, swapAdvisor: swapAdvisor, replaceAdvisor: replaceAdvisor, advisorsAvailable: advisorsAvailable, allianceTarget: allianceTarget, formalize: formalize, levelName: levelName, alliancesTurn: alliancesTurn, worldTurmoil: worldTurmoil, fault: fault, allySlot: allySlot, compatible: compatible, chance: chance, PARTY: PARTY, initParty: initParty, boost: boost, fac: fac, add: add, pay: pay, display: display, GROUPS: GROUPS, PARTIES: PARTIES, PARTY_NAMES: PARTY_NAMES, FACTIONS: FACTIONS, BASE: BASE,
           ARENAS: ARENAS, ARENA_BIAS: ARENA_BIAS, clamp: clamp, dix: dix, grievance: grievance,
           setResults: setResults, bolPower: bolPower, kornilovForce: kornilovForce,
           kornilovResistance: kornilovResistance, groupSupport: groupSupport, arenaResult: arenaResult, currentArena: currentArena,
